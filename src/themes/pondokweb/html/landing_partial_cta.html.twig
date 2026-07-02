@@ -1,0 +1,60 @@
+<section id="cta" class="cta-section py-20 lg:py-28 gradient-primary relative">
+    {# Decorative elements #}
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-10 left-10 w-40 h-40 border border-white/5 rounded-full"></div>
+        <div class="absolute bottom-10 right-10 w-60 h-60 border border-white/5 rounded-full"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/5 rounded-full blur-3xl"></div>
+    </div>
+
+    <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        {# Badge #}
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-white/90 text-sm font-medium mb-8">
+            <svg class="w-4 h-4 text-[#E0AE19]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Mulai Perjalanan Digital Anda
+        </div>
+
+        {# Headline #}
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-5 tracking-tight">
+            Siap Membawa Website Anda<br class="hidden sm:block">
+            ke Level <span class="text-[#E0AE19]">Berikutnya</span>?
+        </h2>
+
+        {# Subtitle #}
+        <p class="text-lg text-white/70 max-w-2xl mx-auto mb-10 leading-relaxed">
+            Bergabunglah dengan ribuan pelanggan lain yang telah merasakan hosting 
+            premium penuh keberkahan. Dapatkan diskon 30% untuk pendaftaran pertama!
+        </p>
+
+        {# CTAs #}
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a href="{{ 'signup'|url }}" class="btn-pw btn-pw-white text-base px-10 py-4 no-underline w-full sm:w-auto shadow-xl hover:shadow-2xl">
+                Mulai Sekarang Gratis
+                <svg class="icon-pw icon-pw-sm" viewBox="0 0 24 24"><use href="#arrow-right"/></svg>
+            </a>
+            <a href="{{ 'login'|url }}" class="btn-pw btn-pw-ghost text-base px-10 py-4 no-underline w-full sm:w-auto">
+                <svg class="icon-pw icon-pw-sm" viewBox="0 0 24 24"><use href="#phone"/></svg>
+                Hubungi Sales
+            </a>
+        </div>
+
+        {# Trust signals #}
+        <div class="flex flex-wrap items-center justify-center gap-6 mt-10 text-white/40 text-xs">
+            <span class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                No hidden fees
+            </span>
+            <span class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                30-day money back
+            </span>
+            <span class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                Free SSL &amp; migration
+            </span>
+            <span class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                24/7 support
+            </span>
+        </div>
+    </div>
+</section>

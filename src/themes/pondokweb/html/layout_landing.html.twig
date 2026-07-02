@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+{% set active_locale = guest.system_locale|default('en')|replace({'_': '-'}) %}
+{% set canonical_url = guest.system_current_url|url %}
+{% set company = guest.system_company %}
+<html lang="{{ active_locale }}">
+<head>
+    <meta charset="utf-8">
+    <title>{% block meta_title %}Pondok Web - Hosting Penuh Keberkahan{% endblock %}</title>
+    <meta name="color-scheme" content="light">
+
+    {% block meta_description %}{% endblock %}
+    {% set meta_description = block('meta_description') %}
+    <meta name="description" content="{{ meta_description }}">
+    <meta name="keywords" content="hosting, pondok web, hosting murah, hosting indonesia, web hosting, domain, cloud hosting">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="Pondok Web">
+    <meta name="generator" content="Pondok Web Theme">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    {% block canonical %}
+        <link rel="canonical" href="{{ canonical_url }}">
+    {% endblock %}
+
+    {% block opengraph %}
+        <meta property="og:title" content="{{ block('meta_title') }}" />
+        <meta property="og:type" content="website" />
+        <meta property="og:description" content="{{ meta_description }}" />
+        <meta property="og:url" content="{{ canonical_url }}" />
+        <meta property="og:site_name" content="Pondok Web" />
+        <meta property="og:image" content="{{ company.logo_url }}" />
+    {% endblock %}
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="{{ 'build/css/pondokweb.css' | asset_url }}">
+    <link rel="shortcut icon" href="{{ company.favicon_url }}">
+
+    {% block head %}{% endblock %}
+</head>
+<body class="antialiased">
+
+    {{ render_widgets('client.theme.body.start') }}
+
+    {# SVG icon sprite - required for Tabler icons via <use href="#icon-name"> #}
+    <div class="hidden">{{ svg_sprite() }}</div>
+
+    {% block body %}{% endblock %}
+
+    <!-- Landing JS -->
+    <script type="module" src="{{ 'build/js/landing.js' | asset_url }}"></script>
+
+    {{ render_widgets('client.theme.body.end') }}
+</body>
+</html>

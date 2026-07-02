@@ -72,10 +72,23 @@ async function build() {
       },
     });
 
+    await buildJsFile({
+      entryPoint: resolve(__dirname, 'assets/js/landing.js'),
+      outdir: paths.jsDir,
+      entryNames: '[name]',
+      chunkNames: 'chunks/[name]-[hash]',
+      isProduction,
+      loader: sharedLoaders,
+      splitting: true,
+      drop: isProduction ? ['console', 'debugger'] : []
+    });
+
     await writeAssetManifest(paths.buildDir, {
       'build/huraga.js': '/themes/huraga/assets/build/js/huraga.js',
       'build/vendor.css': '/themes/huraga/assets/build/css/vendor.css',
       'build/huraga.css': '/themes/huraga/assets/build/css/huraga.css',
+      'build/pondokweb.css': '/themes/huraga/assets/build/css/pondokweb.css',
+      'build/landing.js': '/themes/huraga/assets/build/js/landing.js',
       'build/symbol/icons-sprite.svg': '/themes/huraga/assets/build/symbol/icons-sprite.svg',
     });
 

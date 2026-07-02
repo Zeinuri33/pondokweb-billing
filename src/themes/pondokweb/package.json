@@ -2,7 +2,8 @@
   "name": "huraga",
   "scripts": {
     "dev": "node ./esbuild.mjs",
-    "build": "node ./esbuild.mjs"
+    "build": "node ./esbuild.mjs && npx @tailwindcss/cli -i assets/css/pondokweb.css -o assets/build/css/pondokweb.css",
+    "build:landing": "npx @tailwindcss/cli -i assets/css/pondokweb.css -o assets/build/css/pondokweb.css"
   },
   "dependencies": {
     "bootstrap": "^5.3.3",

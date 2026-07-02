@@ -1,0 +1,33 @@
+{% extends "layout_landing.html.twig" %}
+
+{% block meta_title %}Pondok Web — Hosting Penuh Keberkahan{% endblock %}
+
+{% block body %}
+
+{{ include('landing_partial_navbar.html.twig') }}
+
+<main>
+    {{ include('landing_partial_hero.html.twig') }}
+
+    {{ include('landing_partial_stats.html.twig') }}
+
+    {{ include('landing_partial_features.html.twig') }}
+
+    {{ include('landing_partial_products.html.twig') }}
+
+    {{ include('landing_partial_domain_checker.html.twig') }}
+
+    {{ include('landing_partial_pricing.html.twig') }}
+
+    {{ include('landing_partial_featured_features.html.twig') }}
+
+    {{ include('landing_partial_testimonials.html.twig') }}
+
+    {{ include('landing_partial_faq.html.twig') }}
+
+    {{ include('landing_partial_cta.html.twig') }}
+</main>
+
+{{ include('landing_partial_footer.html.twig') }}
+
+{% endblock %}
