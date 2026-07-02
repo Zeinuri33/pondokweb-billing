@@ -1,0 +1,19 @@
+{
+  "name": "Pondok Web",
+  "version": "1.0.0",
+  "description": "Tema client area Pondok Web",
+  "icon": "screenshot.jpg",
+  "author": "Perpustakaan Ibrahimy",
+  "author_url": "https://pondokweb.id",
+  "markdown_attributes": {
+    "\\League\\CommonMark\\Extension\\Table\\Table": {
+      "class": "table table-hover"
+    },
+    "\\League\\CommonMark\\Extension\\CommonMark\\Node\\Inline\\Image": {
+      "class": "img-fluid"
+    },
+    "\\League\\CommonMark\\Extension\\CommonMark\\Node\\Block\\BlockQuote": {
+      "class": "blockquote"
+    }
+  }
+}

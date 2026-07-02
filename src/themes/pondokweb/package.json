@@ -1,0 +1,18 @@
+{
+  "name": "huraga",
+  "scripts": {
+    "dev": "node ./esbuild.mjs",
+    "build": "node ./esbuild.mjs"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.3",
+    "flag-icons": "^7.2.3",
+    "intl-tel-input": "^29.1.0",
+    "tom-select": "^2.3.1"
+  },
+  "devDependencies": {
+    "@tabler/icons": "3.44.0",
+    "@tailwindcss/cli": "^4.3.2",
+    "tailwindcss": "^4.3.2"
+  }
+}

@@ -1,0 +1,908 @@
+{% extends request.ajax ? "layout_blank.html.twig" : "layout_default.html.twig" %}
+{% set active_menu = 'dashboard' %}
+
+{% block meta_title %}{{ 'Client Area'|trans }}{% endblock %}
+{% block page_header %}{{ 'Dashboard'|trans }}{% endblock %}
+
+{% block body_class %}page-dashboard{% endblock %}
+
+{% block breadcrumbs %}
+    {% if not settings.hide_dashboard_breadcrumb %}
+    <nav aria-label="{{ 'breadcrumb'|trans }}">
+        <ol class="breadcrumb d-none d-md-flex">
+            <li class="breadcrumb-item"><a href="{{ '/'|url }}">{{ 'Home'|trans }}</a></li>
+            <li class="active breadcrumb-item">{{ 'Dashboard'|trans }}</li>
+        </ol>
+    </nav>
+    {% endif %}
+{% endblock %}
+
+{% import "macro_functions.html.twig" as mf %}
+
+{% block head %}
+{{ parent() }}
+<style>
+/* =========================================
+   Pondok Web — Modern Dashboard
+   ========================================= */
+
+/* ── Dashboard page background ── */
+.page-dashboard {
+    background: var(--pw-background);
+}
+
+/* ── Welcome banner ── */
+.dash-welcome {
+    background: linear-gradient(135deg, var(--pw-primary) 0%, #1a1f7a 50%, #0d0f3d 100%);
+    border-radius: 20px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+}
+
+.dash-welcome::before {
+    content: '';
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%);
+    border-radius: 50%;
+    top: -150px;
+    right: -100px;
+    pointer-events: none;
+}
+
+.dash-welcome::after {
+    content: '';
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    background: radial-gradient(circle, rgba(224, 174, 25, 0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    bottom: -80px;
+    left: -60px;
+    pointer-events: none;
+}
+
+.dash-welcome h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 0.25rem;
+    position: relative;
+    z-index: 1;
+}
+
+.dash-welcome p {
+    color: rgba(255,255,255,0.75);
+    font-size: 0.95rem;
+    margin: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.dash-welcome .dash-balance {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0.5rem 1.25rem;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #fff;
+    position: relative;
+    z-index: 1;
+}
+
+.dash-welcome .dash-balance svg {
+    width: 18px;
+    height: 18px;
+    opacity: 0.8;
+}
+
+/* ── Stat Card ── */
+.dash-stat {
+    background: #fff;
+    border: 1px solid var(--pw-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    transition: all 0.25s ease;
+    height: 100%;
+}
+
+.dash-stat:hover {
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+    transform: translateY(-2px);
+}
+
+.dash-stat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.dash-stat-header h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--pw-text-muted);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.dash-stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.dash-stat-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.dash-stat-icon.blue {
+    background: rgba(44, 49, 179, 0.1);
+    color: var(--pw-primary);
+}
+
+.dash-stat-icon.green {
+    background: rgba(22, 163, 74, 0.1);
+    color: var(--pw-success);
+}
+
+.dash-stat-icon.gold {
+    background: rgba(224, 174, 25, 0.1);
+    color: var(--pw-secondary);
+}
+
+.dash-stat-icon.red {
+    background: rgba(220, 38, 38, 0.1);
+    color: var(--pw-danger);
+}
+
+.dash-stat-body {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.dash-stat-number {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--pw-text);
+    line-height: 1;
+}
+
+.dash-stat-label {
+    font-size: 0.85rem;
+    color: var(--pw-text-muted);
+}
+
+.dash-stat-actions {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--pw-border);
+    display: flex;
+    gap: 0.5rem;
+}
+
+.dash-stat-action {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--pw-primary);
+    text-decoration: none;
+    transition: color 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.dash-stat-action:hover {
+    color: var(--pw-primary-dark);
+    text-decoration: none;
+}
+
+.dash-stat-action svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* ── List Card ── */
+.dash-list {
+    background: #fff;
+    border: 1px solid var(--pw-border);
+    border-radius: 16px;
+    overflow: hidden;
+    height: 100%;
+}
+
+.dash-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--pw-border);
+}
+
+.dash-list-header h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--pw-text);
+    margin: 0;
+}
+
+.dash-list-header .dash-list-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.dash-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 1.5rem;
+    border-bottom: 1px solid #F3F4F6;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+
+.dash-list-item:last-child {
+    border-bottom: none;
+}
+
+.dash-list-item:hover {
+    background: #F9FAFB;
+    text-decoration: none;
+}
+
+.dash-list-item-info {
+    min-width: 0;
+}
+
+.dash-list-item-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--pw-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dash-list-item-meta {
+    font-size: 0.8rem;
+    color: var(--pw-text-muted);
+    margin-top: 0.2rem;
+}
+
+.dash-list-empty {
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: var(--pw-text-muted);
+    font-size: 0.9rem;
+}
+
+/* ── Badge overrides ── */
+.dash-list-item .badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    flex-shrink: 0;
+    background-clip: padding-box;
+}
+
+.dash-list-item .badge.bg-success {
+    background: rgba(22, 163, 74, 0.12);
+    color: #16A34A;
+}
+
+.dash-list-item .badge.bg-warning {
+    background: rgba(245, 158, 11, 0.12);
+    color: #D97706;
+}
+
+.dash-list-item .badge.bg-danger {
+    background: rgba(220, 38, 38, 0.12);
+    color: #DC2626;
+}
+
+.dash-list-item .badge.bg-secondary {
+    background: rgba(107, 114, 128, 0.12);
+    color: #6B7280;
+}
+
+.dash-list-item .badge.bg-primary {
+    background: rgba(44, 49, 179, 0.12);
+    color: var(--pw-primary);
+}
+
+.dash-list-item .badge.bg-info {
+    background: rgba(6, 182, 212, 0.12);
+    color: #0891B2;
+}
+
+/* ── Showcase alert ── */
+.dash-showcase {
+    background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+    border: 1px solid #C7D2FE;
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    color: #1E1B4B;
+}
+
+.dash-showcase p {
+    color: #4338CA;
+    font-size: 0.95rem;
+    margin: 0 0 1rem;
+    line-height: 1.7;
+}
+
+.dash-showcase .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--pw-primary);
+    border: none;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.dash-showcase .btn:hover {
+    background: var(--pw-primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(44, 49, 179, 0.3);
+}
+
+/* ── Ticket alert ── */
+.dash-ticket-alert {
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    border-radius: 12px;
+    padding: 0.75rem 1.25rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.9rem;
+    color: #92400E;
+}
+
+.dash-ticket-alert a {
+    font-weight: 600;
+    color: var(--pw-primary);
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.dash-ticket-alert a:hover {
+    text-decoration: underline;
+}
+
+/* ── Guest cards ── */
+.dash-guest-card {
+    background: #fff;
+    border: 1px solid var(--pw-border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    height: 100%;
+    transition: all 0.25s ease;
+}
+
+.dash-guest-card:hover {
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+    transform: translateY(-2px);
+}
+
+.dash-guest-card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--pw-text);
+    margin: 0 0 0.5rem;
+}
+
+.dash-guest-card p {
+    font-size: 0.9rem;
+    color: var(--pw-text-muted);
+    margin: 0 0 1.25rem;
+    line-height: 1.6;
+}
+
+.dash-guest-card .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.25rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.dash-guest-card .btn-primary {
+    background: var(--pw-primary);
+    color: #fff;
+    border: none;
+}
+
+.dash-guest-card .btn-primary:hover {
+    background: var(--pw-primary-dark);
+    box-shadow: 0 4px 12px rgba(44, 49, 179, 0.3);
+    transform: translateY(-1px);
+}
+
+.dash-guest-card .btn-outline {
+    border: 2px solid var(--pw-border);
+    color: var(--pw-text);
+    background: transparent;
+}
+
+.dash-guest-card .btn-outline:hover {
+    border-color: var(--pw-primary);
+    color: var(--pw-primary);
+    background: #F9FAFB;
+}
+
+/* ── Button styles used across dashboard ── */
+.btn-pw-sm {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.45rem 1rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-pw-sm.btn-primary {
+    background: var(--pw-primary);
+    color: #fff;
+}
+
+.btn-pw-sm.btn-primary:hover {
+    background: var(--pw-primary-dark);
+    box-shadow: 0 4px 12px rgba(44, 49, 179, 0.3);
+    transform: translateY(-1px);
+    color: #fff;
+    text-decoration: none;
+}
+
+.btn-pw-sm.btn-secondary {
+    background: #F3F4F6;
+    color: var(--pw-text);
+}
+
+.btn-pw-sm.btn-secondary:hover {
+    background: #E5E7EB;
+    color: var(--pw-text);
+    text-decoration: none;
+}
+
+.btn-pw-sm svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .dash-welcome {
+        padding: 1.5rem;
+        border-radius: 16px;
+    }
+
+    .dash-welcome h1 {
+        font-size: 1.35rem;
+    }
+
+    .dash-stat-number {
+        font-size: 1.6rem;
+    }
+
+    .dash-list-item {
+        padding: 0.75rem 1rem;
+    }
+}
+
+/* ── Dark mode ── */
+[data-bs-theme="dark"] .page-dashboard {
+    background: #111827;
+}
+
+[data-bs-theme="dark"] .dash-stat {
+    background: #1F2937;
+    border-color: #374151;
+}
+
+[data-bs-theme="dark"] .dash-stat:hover {
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+}
+
+[data-bs-theme="dark"] .dash-stat-header h3 {
+    color: #9CA3AF;
+}
+
+[data-bs-theme="dark"] .dash-stat-number {
+    color: #F9FAFB;
+}
+
+[data-bs-theme="dark"] .dash-stat-actions {
+    border-top-color: #374151;
+}
+
+[data-bs-theme="dark"] .dash-list {
+    background: #1F2937;
+    border-color: #374151;
+}
+
+[data-bs-theme="dark"] .dash-list-header {
+    border-bottom-color: #374151;
+}
+
+[data-bs-theme="dark"] .dash-list-header h3 {
+    color: #F9FAFB;
+}
+
+[data-bs-theme="dark"] .dash-list-item {
+    border-bottom-color: #1F2937;
+}
+
+[data-bs-theme="dark"] .dash-list-item:hover {
+    background: #111827;
+}
+
+[data-bs-theme="dark"] .dash-list-item-title {
+    color: #F3F4F6;
+}
+
+[data-bs-theme="dark"] .dash-showcase {
+    background: linear-gradient(135deg, rgba(44, 49, 179, 0.15) 0%, rgba(26, 31, 122, 0.15) 100%);
+    border-color: rgba(44, 49, 179, 0.3);
+    color: #E0E7FF;
+}
+
+[data-bs-theme="dark"] .dash-showcase p {
+    color: #C7D2FE;
+}
+
+[data-bs-theme="dark"] .dash-guest-card {
+    background: #1F2937;
+    border-color: #374151;
+}
+
+[data-bs-theme="dark"] .dash-guest-card h3 {
+    color: #F9FAFB;
+}
+
+[data-bs-theme="dark"] .dash-guest-card .btn-outline {
+    border-color: #4B5563;
+    color: #D1D5DB;
+}
+
+[data-bs-theme="dark"] .dash-guest-card .btn-outline:hover {
+    border-color: var(--pw-primary-light);
+    color: var(--pw-primary-light);
+    background: #111827;
+}
+
+[data-bs-theme="dark"] .btn-pw-sm.btn-secondary {
+    background: #374151;
+    color: #D1D5DB;
+}
+
+[data-bs-theme="dark"] .btn-pw-sm.btn-secondary:hover {
+    background: #4B5563;
+    color: #F9FAFB;
+}
+
+[data-bs-theme="dark"] .dash-ticket-alert {
+    background: rgba(245, 158, 11, 0.1);
+    border-color: rgba(245, 158, 11, 0.25);
+    color: #FBBF24;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+{{ render_widgets('client.index.dashboard.content.before') }}
+
+{% if settings.showcase_enabled %}
+<div class="dash-showcase">
+    <div>{{ (settings.showcase_text ?? '')|markdown_to_html }}</div>
+    {% if (settings.showcase_button_url) and (settings.showcase_button_title) %}
+    <a class="btn" href="{{ settings.showcase_button_url }}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        {{ settings.showcase_button_title }}
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if client %}
+{% set dashboard = client.index_get_dashboard %}
+{% set profile = dashboard.profile %}
+
+{{ render_widgets('client.index.dashboard.client.before', { 'dashboard': dashboard, 'profile': profile }) }}
+
+{% if dashboard.tickets.on_hold > 0 %}
+<div class="row">
+    <div class="col-12">
+        {% for ticket in dashboard.recent_tickets %}
+        {% if ticket.status == 'on_hold' %}
+        <div class="dash-ticket-alert">
+            <span>{{ 'Ticket'|trans }} <strong>#{{ ticket.id }}</strong> {{ 'was replied to'|trans }} {{ ticket.updated_at|timeago }} {{ 'ago'|trans }}.</span>
+            <a href='{{ "support/ticket/#{ticket.id}"|url }}'>{{ 'Reply'|trans }} &rarr;</a>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Welcome Banner -->
+<div class="dash-welcome">
+    <h1>{{ 'Welcome back'|trans }}, {{ profile.first_name }}! <span style="font-weight:400;font-size:1.25rem;">👋</span></h1>
+    <p>{{ 'Here\'s an overview of your account'|trans }}</p>
+    {% if profile.currency is not null %}
+    <div class="dash-balance">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+        {{ 'Balance'|trans }}: {{ profile.balance|format_currency(profile.currency) }}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="dash-stat">
+            <div class="dash-stat-header">
+                <h3>{{ 'Profile'|trans }}</h3>
+                <div class="dash-stat-icon blue">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+            </div>
+            <div class="dash-stat-body">
+                <span class="dash-stat-number">#{{ profile.id }}</span>
+                <span class="dash-stat-label">{{ 'Client ID'|trans }}</span>
+            </div>
+            <div class="dash-stat-actions">
+                <a class="dash-stat-action" href="{{ 'client/profile'|url }}">
+                    {{ 'Update'|trans }}
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="dash-stat">
+            <div class="dash-stat-header">
+                <h3>{{ 'Invoices'|trans }}</h3>
+                <div class="dash-stat-icon green">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                </div>
+            </div>
+            <div class="dash-stat-body">
+                <span class="dash-stat-number">{{ dashboard.invoices.paid }}/{{ dashboard.invoices.total }}</span>
+                <span class="dash-stat-label">{{ 'Paid'|trans }}</span>
+            </div>
+            <div class="dash-stat-actions">
+                <a class="dash-stat-action" href="{{ 'invoice'|url }}">
+                    {{ 'All Invoices'|trans }}
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="dash-stat">
+            <div class="dash-stat-header">
+                <h3>{{ 'Orders'|trans }}</h3>
+                <div class="dash-stat-icon gold">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                </div>
+            </div>
+            <div class="dash-stat-body">
+                <span class="dash-stat-number">{{ dashboard.orders.active }}</span>
+                <span class="dash-stat-label">{{ 'Active'|trans }} / {{ dashboard.orders.total }} {{ 'total'|trans }}</span>
+            </div>
+            <div class="dash-stat-actions">
+                <a class="dash-stat-action" href="{{ 'order/service'|url }}">
+                    {{ 'All Orders'|trans }}
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a class="dash-stat-action" href="{{ 'order'|url }}" style="color:var(--pw-secondary);">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    {{ 'New'|trans }}
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="dash-stat">
+            <div class="dash-stat-header">
+                <h3>{{ 'Tickets'|trans }}</h3>
+                <div class="dash-stat-icon red">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+            </div>
+            <div class="dash-stat-body">
+                <span class="dash-stat-number">{{ dashboard.tickets.open }}</span>
+                <span class="dash-stat-label">{{ 'Open'|trans }} / {{ dashboard.tickets.total }} {{ 'total'|trans }}</span>
+            </div>
+            <div class="dash-stat-actions">
+                <a class="dash-stat-action" href="{{ 'support'|url }}">
+                    {{ 'All Tickets'|trans }}
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a class="dash-stat-action" href="{{ 'support'|url(query: { 'ticket': 1 }) }}" style="color:var(--pw-danger);">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    {{ 'New'|trans }}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Orders & Support Tickets -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="dash-list">
+            <div class="dash-list-header">
+                <h3>{{ 'Recent Orders'|trans }}</h3>
+                <div class="dash-list-actions">
+                    <a class="btn-pw-sm btn-secondary" href="{{ 'order/service'|url }}">
+                        {{ 'View All'|trans }}
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </a>
+                </div>
+            </div>
+            {% if dashboard.recent_orders %}
+            {% for order in dashboard.recent_orders %}
+            <a href='{{ "order/service/manage/#{order.id}"|url }}' class="dash-list-item">
+                <div class="dash-list-item-info">
+                    <div class="dash-list-item-title">#{{ order.id }} — {{ order.title|truncate(45) }}</div>
+                    <div class="dash-list-item-meta">{{ order.updated_at|timeago }} {{ 'ago'|trans }}</div>
+                </div>
+                {{ mf.status_badge(order.status, 'order') }}
+            </a>
+            {% endfor %}
+            {% else %}
+            <div class="dash-list-empty">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.3;margin-bottom:0.75rem;"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <div>{{ 'No recent orders'|trans }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="dash-list">
+            <div class="dash-list-header">
+                <h3>{{ 'Support Tickets'|trans }}</h3>
+                <div class="dash-list-actions">
+                    <a class="btn-pw-sm btn-secondary" href="{{ 'support'|url }}">
+                        {{ 'View All'|trans }}
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </a>
+                </div>
+            </div>
+            {% if dashboard.recent_tickets %}
+            {% for ticket in dashboard.recent_tickets %}
+            <a href='{{ "support/ticket/#{ticket.id}"|url }}' class="dash-list-item">
+                <div class="dash-list-item-info">
+                    <div class="dash-list-item-title">#{{ ticket.id }} — {{ ticket.subject|truncate(45) }}</div>
+                    <div class="dash-list-item-meta">{{ ticket.updated_at|timeago }} {{ 'ago'|trans }}</div>
+                </div>
+                {{ mf.status_badge(ticket.status, 'ticket') }}
+            </a>
+            {% endfor %}
+            {% else %}
+            <div class="dash-list-empty">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.3;margin-bottom:0.75rem;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <div>{{ 'No recent support tickets'|trans }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{{ render_widgets('client.index.dashboard.client.after', { 'dashboard': dashboard, 'profile': profile }) }}
+
+{% else %}
+
+{{ render_widgets('client.index.dashboard.guest.before') }}
+
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="dash-welcome">
+            <h1>{{ 'Welcome'|trans }}!</h1>
+            <p>{{ 'Manage your services, invoices, and support tickets from your personal dashboard.'|trans }}</p>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="dash-guest-card">
+            <h3>{{ 'Sign In'|trans }}</h3>
+            <p>{{ 'Access your account to manage services, view invoices, and get support.'|trans }}</p>
+            <div style="display:flex;gap:0.75rem;">
+                <a class="btn btn-primary" href="{{ 'login'|url }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    {{ 'Login'|trans }}
+                </a>
+                <a class="btn btn-outline" href="{{ 'signup'|url }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                    {{ 'Register'|trans }}
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="dash-guest-card">
+            <h3>{{ 'Order'|trans }}</h3>
+            <p>{{ 'Browse our products and services and place a new order.'|trans }}</p>
+            <a class="btn btn-outline" href="{{ 'order'|url }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                {{ 'Browse Products'|trans }}
+            </a>
+        </div>
+    </div>
+
+    {% if guest.extension_is_on({"mod":"news"}) %}
+    <div class="col-md-6">
+        <div class="dash-guest-card">
+            <h3>{{ 'News'|trans }}</h3>
+            <p>{{ 'Stay updated with the latest news and announcements.'|trans }}</p>
+            <a class="btn btn-outline" href="{{ 'news'|url }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+                {{ 'Announcements'|trans }}
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if guest.support_kb_enabled() %}
+    <div class="col-md-6">
+        <div class="dash-guest-card">
+            <h3>{{ 'Knowledge Base'|trans }}</h3>
+            <p>{{ 'Find answers to frequently asked questions and guides.'|trans }}</p>
+            <a class="btn btn-outline" href="{{ 'support/kb'|url }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M4 19.5H6.5"/><polyline points="8 7 10 9 14 5"/></svg>
+                {{ 'Knowledge Base'|trans }}
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{{ render_widgets('client.index.dashboard.guest.after') }}
+{% endif %}
+
+{{ render_widgets('client.index.dashboard.content.after') }}
+{% endblock %}

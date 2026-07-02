@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@theme {
+
+  /* expose ke Tailwind */
+  --color-primary: var(--pw-primary);
+  --color-secondary: var(--pw-secondary);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+}
+
+/* ======================================================
+   Utility
+====================================================== */
+
+.bg-primary{
+    background:var(--pw-primary);
+}
+
+.bg-secondary{
+    background:var(--pw-secondary);
+}
+
+.text-primary{
+    color:var(--pw-primary);
+}
+
+.text-secondary{
+    color:var(--pw-secondary);
+}
+
+.border-primary{
+    border-color:var(--pw-primary);
+}
+
+.border-secondary{
+    border-color:var(--pw-secondary);
+}
+
+/* test */
+.test-tailwind{
+    @apply bg-primary text-white p-10 text-3xl rounded-lg;
+}
+
+body{
+    font-family: Inter, sans-serif;
+    background: var(--pw-background);
+    color: var(--pw-text);
+}
+
+h1{
+    font-size:3rem;
+    font-weight:800;
+    line-height:1.1;
+}
+
+h2{
+    font-size:2.25rem;
+    font-weight:700;
+}
+
+h3{
+    font-size:1.75rem;
+    font-weight:700;
+}
+
+h4{
+    font-size:1.25rem;
+    font-weight:600;
+}
+
+p{
+    color:var(--pw-text-muted);
+    line-height:1.8;
+}
+
+.btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+
+    padding:.75rem 1.5rem;
+
+    border-radius:12px;
+
+    font-weight:600;
+
+    transition:.25s;
+}
+
+.btn-primary{
+    background:var(--pw-primary);
+    color:white;
+}
+
+.btn-primary:hover{
+    background:var(--pw-primary-dark);
+}
+
+.btn-secondary{
+    background:var(--pw-secondary);
+    color:#111827;
+}
+
+.btn-outline{
+    border:1px solid var(--pw-border);
+    background:white;
+}
+
+.btn-outline:hover{
+    background:#f8fafc;
+}
+
+
+.card{
+    background:white;
+    border:1px solid var(--pw-border);
+    border-radius:20px;
+    padding:2rem;
+    box-shadow:0 10px 30px rgba(0,0,0,.04);
+}
