@@ -1,38 +1,336 @@
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
 <head>
-    <title>{% block meta_title %}{% endblock %}</title>
+    <title>{% block meta_title %}{% endblock %} - {{ guest.system_company.name|default('FOSSBilling') }}</title>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
 
     <link rel="shortcut icon" href="{{ guest.system_company.favicon_url }}">
 
     {{ include('partial_bb_meta.html.twig') }}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{{ 'build/css/vendor.css' | asset_url }}">
     <link rel="stylesheet" href="{{ 'build/css/fossbilling.css' | asset_url }}">
     {{ 'js/fossbilling.js' | public_asset_url | script_tag }}
     {{ 'js/api.js' | public_asset_url | script_tag }}
     <script type="module" src="{{ 'build/js/fossbilling.js' | asset_url }}"></script>
+
+    <style>
+        /* ── Reset & Base ── */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            width: 100%;
+            min-height: 100dvh;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ── Admin Login Background ── */
+        .page-admin-login {
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            background-attachment: fixed;
+            position: relative;
+            overflow-y: auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Decorative background circles */
+        .page-admin-login::before,
+        .page-admin-login::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            opacity: 0.06;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .page-admin-login::before {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, #fff 0%, transparent 70%);
+            top: -200px;
+            right: -150px;
+        }
+
+        .page-admin-login::after {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #e94560 0%, transparent 70%);
+            bottom: -100px;
+            left: -100px;
+        }
+
+        /* Grid pattern overlay */
+        .admin-login-bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+        }
+
+        /* ── Auth Card ── */
+        .admin-auth-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            margin: auto;
+            background: #fff;
+            border-radius: 24px;
+            box-shadow:
+                0 20px 60px rgba(0,0,0,0.2),
+                0 0 0 1px rgba(255,255,255,0.05);
+            padding: 2.5rem 2rem;
+            animation: adminFadeIn 0.6s ease-out;
+        }
+
+        @keyframes adminFadeIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ── Logo ── */
+        .admin-auth-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .admin-auth-logo img { max-height: 48px; width: auto; }
+        .admin-auth-logo span.h1 { font-size: 1.5rem; font-weight: 700; }
+
+        /* ── Title ── */
+        .admin-auth-title {
+            text-align: center;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 0.375rem;
+        }
+
+        .admin-auth-subtitle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #6B7280;
+            margin-bottom: 1.75rem;
+        }
+
+        /* ── Form ── */
+        .admin-auth-form .mb-3 { margin-bottom: 1.25rem; }
+
+        .admin-auth-form .form-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .admin-auth-form .form-label-description {
+            font-weight: 400;
+            font-size: 0.8rem;
+        }
+
+        .admin-auth-form .form-label-description a {
+            color: #2C31B3;
+            text-decoration: none;
+        }
+        .admin-auth-form .form-label-description a:hover { text-decoration: underline; }
+
+        .admin-auth-form .form-input,
+        .admin-auth-form .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: #111827;
+            background: #F9FAFB;
+            border: 2px solid #E5E7EB;
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.2s ease;
+            height: auto;
+            box-shadow: none;
+        }
+
+        .admin-auth-form .form-input::placeholder,
+        .admin-auth-form .form-control::placeholder { color: #9CA3AF; }
+
+        .admin-auth-form .form-input:focus,
+        .admin-auth-form .form-control:focus {
+            border-color: #2C31B3;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(44, 49, 179, 0.1);
+        }
+
+        .admin-auth-form .form-input:hover:not(:focus),
+        .admin-auth-form .form-control:hover:not(:focus) {
+            border-color: #D1D5DB;
+            background: #fff;
+        }
+
+        /* ── Submit Button ── */
+        .admin-auth-btn,
+        .admin-auth-form .btn-primary {
+            width: 100%;
+            padding: 0.85rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: #fff;
+            background: linear-gradient(135deg, #2C31B3 0%, #1E248C 100%);
+            border: none !important;
+            border-radius: 12px !important;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.01em;
+        }
+
+        .admin-auth-btn:hover,
+        .admin-auth-form .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(44, 49, 179, 0.35) !important;
+        }
+
+        .admin-auth-btn:active,
+        .admin-auth-form .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px rgba(44, 49, 179, 0.2) !important;
+        }
+
+        .admin-auth-btn::after,
+        .admin-auth-form .btn-primary::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%);
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+
+        .admin-auth-btn:hover::after,
+        .admin-auth-form .btn-primary:hover::after {
+            transform: translateX(100%);
+        }
+
+        .admin-auth-form .form-footer {
+            margin-top: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .admin-auth-form .btn-primary svg.icon {
+            width: 18px;
+            height: 18px;
+            margin-right: 0.375rem;
+            vertical-align: middle;
+        }
+
+        /* ── Footer Note ── */
+        .admin-auth-footer {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .admin-auth-footer a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .admin-auth-footer a:hover { color: #fff; text-decoration: underline; }
+
+        /* ── Reduced motion ── */
+        @media (prefers-reduced-motion: reduce) {
+            .admin-auth-card { animation: none; }
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 480px) {
+            .page-admin-login { padding: 1rem; padding-top: 2rem; }
+            .admin-auth-card { padding: 2rem 1.5rem; border-radius: 20px; }
+        }
+
+        /* ── Dark mode ── */
+        [data-bs-theme="dark"] .admin-auth-card {
+            background: #1F2937;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05);
+        }
+
+        [data-bs-theme="dark"] .admin-auth-title { color: #F9FAFB; }
+        [data-bs-theme="dark"] .admin-auth-subtitle { color: #9CA3AF; }
+        [data-bs-theme="dark"] .admin-auth-form .form-label { color: #D1D5DB; }
+
+        [data-bs-theme="dark"] .admin-auth-form .form-input,
+        [data-bs-theme="dark"] .admin-auth-form .form-control {
+            background: #111827;
+            border-color: #374151;
+            color: #F9FAFB;
+        }
+
+        [data-bs-theme="dark"] .admin-auth-form .form-input::placeholder,
+        [data-bs-theme="dark"] .admin-auth-form .form-control::placeholder { color: #6B7280; }
+
+        [data-bs-theme="dark"] .admin-auth-form .form-input:focus,
+        [data-bs-theme="dark"] .admin-auth-form .form-control:focus {
+            border-color: #5962E8;
+            background: #111827;
+            box-shadow: 0 0 0 4px rgba(89, 98, 232, 0.15);
+        }
+
+        [data-bs-theme="dark"] .admin-auth-form .form-input:hover:not(:focus),
+        [data-bs-theme="dark"] .admin-auth-form .form-control:hover:not(:focus) {
+            border-color: #4B5563;
+        }
+
+        [data-bs-theme="dark"] .admin-auth-form .form-label-description a { color: #5962E8; }
+    </style>
 </head>
 
-<body class="border-top-wide border-primary d-flex flex-column">
+<body class="page-admin-login">
     <script>
-        if (localStorage.getItem('theme') === 'dark') {
-            document.documentElement.setAttribute("data-bs-theme", localStorage.getItem('theme'));
-        } else {
-            document.documentElement.removeAttribute("data-bs-theme");
-        }
+        (() => {
+            try {
+                const stored = localStorage.getItem('theme');
+                if (stored === 'light') {
+                    document.documentElement.removeAttribute('data-bs-theme');
+                } else if (stored === 'dark') {
+                    document.documentElement.setAttribute('data-bs-theme', 'dark');
+                }
+            } catch (_) {}
+        })();
     </script>
+
+    <div class="admin-login-bg-grid"></div>
 
     {% block content %}{% endblock %}
     {% block js %}{% endblock %}
 
-    <div class="d-none">
-        {{ svg_sprite() }}
-    </div>
-    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1070;">
-    </div>
+    <div class="d-none">{{ svg_sprite() }}</div>
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1070;"></div>
 </body>
 </html>
