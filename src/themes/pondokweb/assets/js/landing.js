@@ -344,7 +344,135 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ============================================
-     10. ESC KEY TO CLOSE MOBILE MENU
+     10. DARK MODE TOGGLE
+     ============================================ */
+  const htmlEl = document.documentElement;
+  const darkToggle = document.getElementById('dark-mode-toggle');
+  const darkToggleMobile = document.getElementById('dark-mode-toggle-mobile');
+  const moonIcon = document.getElementById('dark-mode-icon-moon');
+  const sunIcon = document.getElementById('dark-mode-icon-sun');
+  const moonIconMobile = document.getElementById('dark-mode-icon-moon-mobile');
+  const sunIconMobile = document.getElementById('dark-mode-icon-sun-mobile');
+  const darkLabelMobile = document.getElementById('dark-mode-label-mobile');
+
+  const isDarkMode = () => htmlEl.classList.contains('dark');
+
+  const setDarkMode = (enabled) => {
+    if (enabled) {
+      htmlEl.classList.add('dark');
+      localStorage.setItem('pondokweb-dark-mode', 'dark');
+    } else {
+      htmlEl.classList.remove('dark');
+      localStorage.setItem('pondokweb-dark-mode', 'light');
+    }
+    updateDarkIcons(enabled);
+  };
+
+  const updateDarkIcons = (enabled) => {
+    if (moonIcon) moonIcon.classList.toggle('hidden', enabled);
+    if (sunIcon) sunIcon.classList.toggle('hidden', !enabled);
+    if (moonIconMobile) moonIconMobile.classList.toggle('hidden', enabled);
+    if (sunIconMobile) sunIconMobile.classList.toggle('hidden', !enabled);
+    if (darkLabelMobile) darkLabelMobile.textContent = enabled ? 'Mode Terang' : 'Mode Gelap';
+  };
+
+  const toggleDarkMode = () => setDarkMode(!isDarkMode());
+
+  // Initialize dark mode: check localStorage first, then system preference
+  const stored = localStorage.getItem('pondokweb-dark-mode');
+  if (stored === 'dark') {
+    setDarkMode(true);
+  } else if (stored === 'light') {
+    setDarkMode(false);
+  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    setDarkMode(true);
+  } else {
+    setDarkMode(false);
+  }
+
+  // Listen for system preference changes
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+      // Only auto-switch if user hasn't set a manual preference
+      if (!localStorage.getItem('pondokweb-dark-mode')) {
+        setDarkMode(e.matches);
+      }
+    });
+  }
+
+  if (darkToggle) darkToggle.addEventListener('click', toggleDarkMode);
+  if (darkToggleMobile) darkToggleMobile.addEventListener('click', toggleDarkMode);
+
+  /* ============================================
+     11. ENHANCED SCROLL REVEAL — section headers & cards
+     ============================================ */
+  const revealElements = () => {
+    // Add .reveal to section headers that aren't already animated
+    document.querySelectorAll('section[id] .text-center.max-w-3xl').forEach(el => {
+      if (!el.classList.contains('reveal')) {
+        el.classList.add('reveal');
+      }
+    });
+
+    // Add .reveal to pricing cards with staggered delay
+    document.querySelectorAll('#pricing .pricing-card').forEach((el, i) => {
+      if (!el.classList.contains('reveal')) {
+        el.classList.add('reveal');
+        el.style.transitionDelay = (i * 0.12) + 's';
+      }
+    });
+
+    // Add .reveal to portfolio items with staggered delay
+    document.querySelectorAll('#portfolio .group').forEach((el, i) => {
+      if (!el.classList.contains('reveal')) {
+        el.classList.add('reveal');
+        el.style.transitionDelay = (i * 0.12) + 's';
+      }
+    });
+
+    // Add .reveal to product cards with staggered delay
+    document.querySelectorAll('#products .product-card').forEach((el, i) => {
+      if (!el.classList.contains('reveal')) {
+        el.classList.add('reveal');
+        el.style.transitionDelay = (i * 0.12) + 's';
+      }
+    });
+
+    // Add .reveal to testimonial cards with staggered delay
+    document.querySelectorAll('#testimonials .testimonial-card').forEach((el, i) => {
+      if (!el.classList.contains('reveal')) {
+        el.classList.add('reveal');
+        el.style.transitionDelay = (i * 0.1) + 's';
+      }
+    });
+
+    // Add .reveal to FAQ items with staggered delay
+    document.querySelectorAll('#faq details.faq-item').forEach((el, i) => {
+      if (!el.classList.contains('reveal')) {
+        el.classList.add('reveal');
+        el.style.transitionDelay = (i * 0.08) + 's';
+      }
+    });
+
+    // Add .reveal to domain preview items
+    document.querySelectorAll('#domain .domain-preview').forEach((el, i) => {
+      if (!el.classList.contains('reveal')) {
+        el.classList.add('reveal');
+        el.style.transitionDelay = (i * 0.06) + 's';
+      }
+    });
+
+    // Observe all .reveal elements
+    document.querySelectorAll('.reveal').forEach(el => {
+      revealObserver.observe(el);
+    });
+  };
+
+  // Run after DOM is ready (slight delay for dynamic elements)
+  revealElements();
+
+  /* ============================================
+     12. ESC KEY TO CLOSE MOBILE MENU
      ============================================ */
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && menuPanel && menuPanel.classList.contains('open')) {

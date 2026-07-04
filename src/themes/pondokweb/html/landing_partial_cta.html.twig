@@ -1,4 +1,4 @@
-<section id="cta" class="cta-section py-20 lg:py-28 gradient-primary relative">
+<section id="contact" class="cta-section py-20 lg:py-28 gradient-primary relative">
     {# Decorative elements #}
     <div class="absolute inset-0 overflow-hidden">
         <div class="absolute top-10 left-10 w-40 h-40 border border-white/5 rounded-full"></div>
@@ -15,45 +15,64 @@
 
         {# Headline #}
         <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-5 tracking-tight">
-            Siap Membawa Website Anda<br class="hidden sm:block">
-            ke Level <span class="text-[#E0AE19]">Berikutnya</span>?
+            Siap Membangun <span class="text-[#E0AE19]">Solusi Digital</span><br class="hidden sm:block">
+            Bersama Kami?
         </h2>
 
         {# Subtitle #}
         <p class="text-lg text-white/70 max-w-2xl mx-auto mb-10 leading-relaxed">
-            Bergabunglah dengan ribuan pelanggan lain yang telah merasakan hosting 
-            premium penuh keberkahan. Dapatkan diskon 30% untuk pendaftaran pertama!
+            Diskusikan kebutuhan digital Anda dengan tim kami. Konsultasi gratis, 
+            proposal transparan, dan hasil yang <span class="text-white/90 font-semibold">amanah</span>.
         </p>
 
         {# CTAs #}
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a href="{{ 'signup'|url }}" class="btn-pw btn-pw-white text-base px-10 py-4 no-underline w-full sm:w-auto shadow-xl hover:shadow-2xl">
-                Mulai Sekarang Gratis
+                Konsultasi Gratis
                 <svg class="icon-pw icon-pw-sm" viewBox="0 0 24 24"><use href="#arrow-right"/></svg>
             </a>
-            <a href="{{ 'login'|url }}" class="btn-pw btn-pw-ghost text-base px-10 py-4 no-underline w-full sm:w-auto">
-                <svg class="icon-pw icon-pw-sm" viewBox="0 0 24 24"><use href="#phone"/></svg>
-                Hubungi Sales
+            <a href="https://wa.me/6282112345678" class="btn-pw btn-pw-ghost text-base px-10 py-4 no-underline w-full sm:w-auto group" target="_blank">
+                <svg class="icon-pw icon-pw-sm" viewBox="0 0 24 24"><use href="#brand-whatsapp"/></svg>
+                Hubungi WhatsApp
             </a>
+        </div>
+
+        {# Contact info cards #}
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-12 max-w-3xl mx-auto">
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+                <svg class="w-6 h-6 text-[#E0AE19] mx-auto mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><use href="#mail"/></svg>
+                <p class="text-white/80 text-sm font-medium">Email</p>
+                <p class="text-white/50 text-xs mt-1">info@pondokweb.id</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+                <svg class="w-6 h-6 text-[#E0AE19] mx-auto mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><use href="#phone"/></svg>
+                <p class="text-white/80 text-sm font-medium">Telepon</p>
+                <p class="text-white/50 text-xs mt-1">+62 821-1234-5678</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+                <svg class="w-6 h-6 text-[#E0AE19] mx-auto mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><use href="#map-pin"/></svg>
+                <p class="text-white/80 text-sm font-medium">Kantor</p>
+                <p class="text-white/50 text-xs mt-1">Yogyakarta, Indonesia</p>
+            </div>
         </div>
 
         {# Trust signals #}
         <div class="flex flex-wrap items-center justify-center gap-6 mt-10 text-white/40 text-xs">
             <span class="flex items-center gap-1.5">
                 <svg class="w-4 h-4 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                No hidden fees
+                Transparan &amp; Amanah
             </span>
             <span class="flex items-center gap-1.5">
                 <svg class="w-4 h-4 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                30-day money back
+                Garansi Kepuasan
             </span>
             <span class="flex items-center gap-1.5">
                 <svg class="w-4 h-4 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                Free SSL &amp; migration
+                Konsultasi Gratis
             </span>
             <span class="flex items-center gap-1.5">
                 <svg class="w-4 h-4 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                24/7 support
+                Support 24/7
             </span>
         </div>
     </div>
